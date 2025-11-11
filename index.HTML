@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fa" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OICO Equipment Info</title>
+
+  <!-- کتابخانه QR Code -->
+  <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Vazirmatn', sans-serif;
+      background: linear-gradient(to bottom, #4b0082, #7b2cbf);
+      color: white;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    h1 {
+      margin-top: 15px;
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .equipment-img {
+      width: 220px;
+      height: 220px;
+      object-fit: fill;
+      border-radius: 20px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.4);
+      margin: 20px 0;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      width: 100%;
+      max-width: 400px;
+      padding: 15px 20px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
+    }
+
+    .field {
+      margin-bottom: 10px;
+      text-align: left;
+    }
+
+    .label {
+      font-size: 13px;
+      color: #d1c4e9;
+    }
+
+    .value {
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .links {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 15px;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      padding-top: 10px;
+    }
+
+    .links button {
+      background-color: #8e44ad;
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-size: 13px;
+      padding: 8px 10px;
+      flex: 1;
+      margin: 0 3px;
+      transition: 0.3s;
+    }
+
+    .links button:hover {
+      background-color: #a855f7;
+    }
+
+    .qr-section {
+      margin-top: 25px;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    #reader {
+      width: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-top: 10px;
+      display: none;
+    }
+
+    #qr-result {
+      width: 100%;
+      margin-top: 10px;
+      padding: 8px;
+      border-radius: 10px;
+      border: none;
+      font-size: 14px;
+      text-align: center;
+    }
+
+    #scan-btn {
+      background-color: #9b59b6;
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-size: 14px;
+      padding: 10px 15px;
+      margin-top: 10px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    #scan-btn:hover {
+      background-color: #a855f7;
+    }
+
+    @media (max-width: 500px) {
+      h1 {
+        font-size: 20px;
+      }
+      .equipment-img {
+        width: 180px;
+        height: 180px;
+      }
+      .links button {
+        font-size: 12px;
+        padding: 7px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>OICO Equipment Info</h1>
+
+  <img id="equipment-img" class="equipment-img" src="" alt="Equipment Image">
+
+  <div class="card">
+    <div class="field">
+      <p class="label">Item Name</p>
+      <p class="value" id="itemName"></p>
+    </div>
+
+    <div class="field">
+      <p class="label">SubSystem</p>
+      <p class="value" id="system"></p>
+    </div>
+
+    <div class="field">
+      <p class="label">هدف کاری</p>
+      <p class="value" id="goal"></p>
+    </div>
+
+    <div class="field">
+      <p class="label">Inlet / Outlet</p>
+      <p class="value"><span id="inlet"></span> → <span id="outlet"></span></p>
+    </div>
+
+    <div class="links">
+      <button onclick="openLink('datasheet')">Datasheet</button>
+      <button onclick="openLink('pid')">P&ID</button>
+      <button onclick="openLink('maintenance')">سابقه تعمیرات</button>
+    </div>
+  </div>
+
+  <!-- بخش اسکن QR Code -->
+  <div class="qr-section">
+    <h3>📷 اسکن QR Code</h3>
+    <button id="scan-btn" onclick="startScan()">شروع اسکن</button>
+    <div id="reader"></div>
+    <input type="text" id="qr-result" placeholder="نتیجه QR در اینجا نمایش داده می‌شود" readonly>
+  </div>
+
+  <script>
+    const equipment = {
+      itemName: "Pump (3120-01S)",
+      system: "Lean Amine Storage Tank and Pumps",
+      goal: "گردش Amin در واحد ",
+      inlet: "Line CW-01",
+      outlet: "Line CW-02",
+      datasheet: "https://www.silabs.com/documents/public/data-sheets/efm8bb3-datasheet.pdf",
+      pid: "https://pdhacademy.com/wp-content/uploads/2023/08/462-Piping-and-Instrumentation-Diagrams.pdf",
+      maintenance: "https://pdhacademy.com/wp-content/uploads/2023/08/462-Piping-and-Instrumentation-Diagrams.pdf"
+    };
+
+    const images = [
+      "https://static.cdn.asset.aparat.cloud/avt/55032833-5608-l__4003.jpg?width=900&quality=90&secret=oyPiLDul_T7szGQoO0fUtw"
+    ];
+
+    document.getElementById("equipment-img").src = images[0];
+    document.getElementById("itemName").textContent = equipment.itemName;
+    document.getElementById("system").textContent = equipment.system;
+    document.getElementById("goal").textContent = equipment.goal;
+    document.getElementById("inlet").textContent = equipment.inlet;
+    document.getElementById("outlet").textContent = equipment.outlet;
+
+    function openLink(type) {
+      window.open(equipment[type], "_blank");
+    }
+
+    // ---- QR CODE ----
+    let html5QrCode;
+    let scanning = false;
+
+    function startScan() {
+      const readerElem = document.getElementById("reader");
+      const button = document.getElementById("scan-btn");
+
+      if (scanning) {
+        html5QrCode.stop().then(() => {
+          readerElem.style.display = "none";
+          button.textContent = "شروع اسکن";
+          scanning = false;
+        });
+      } else {
+        html5QrCode = new Html5Qrcode("reader");
+        readerElem.style.display = "block";
+        button.textContent = "توقف اسکن";
+        scanning = true;
+
+        html5QrCode.start(
+          { facingMode: "environment" },
+          { fps: 10, qrbox: 200 },
+          decodedText => {
+            document.getElementById("qr-result").value = decodedText;
+            html5QrCode.stop();
+            readerElem.style.display = "none";
+            button.textContent = "شروع اسکن";
+            scanning = false;
+          },
+          error => {}
+        ).catch(err => {
+          alert("⚠️ خطا در دسترسی به دوربین یا شروع اسکن");
+          console.error(err);
+        });
+      }
+    }
+  </script>
+
+</body>
+</html>
